@@ -634,11 +634,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2035610545}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 565c55cf076c25b48882b85ac158b629, type: 3}
+  m_Script: {fileID: 11500000, guid: c08a926b89779d94181592cc5d0fcb0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShadowOutlinerUpdated
   LightSource: {fileID: 475569060}
-  Polyhedron: {fileID: 0}
+  Polyhedron: {fileID: 1964055858}
 --- !u!4 &2035610547
 Transform:
   m_ObjectHideFlags: 0
