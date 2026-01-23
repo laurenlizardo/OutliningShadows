@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 [RequireComponent(typeof(MeshFilter))]
 public class ShadowOutliner : MonoBehaviour
@@ -7,7 +8,7 @@ public class ShadowOutliner : MonoBehaviour
     public Transform LightSource;
     
     private Mesh _mesh;
-    private List<Transform> _polyhedronVertices = new List<Transform>();
+    private List<Transform> _meshVertices = new List<Transform>();
     private List<Transform> _shadowVertices = new List<Transform>();
 
     private LayerMask _groundLayer = 1 << 6;
@@ -19,39 +20,38 @@ public class ShadowOutliner : MonoBehaviour
         
         for (int i = 0; i < _mesh.vertices.Length; i++)
         {
-            // TODO: Removed duplicate vertices from the collection
             Debug.Log(string.Format("Local position of vertex: {0}", _mesh.vertices[i]));   // Returns local positions
 
-            // Create a game object to represent the vertex and parent it to the cube
-            GameObject cubeVertexGO = new GameObject(string.Format("Vertex {0}", i));
-            // Assign the vertex's position to be the cube mesh filter vertex position converted to world space
-            // Both give the same results
-            //vertexGO.transform.position = CubeGO.transform.TransformPoint(_cubeMesh.vertices[i]);
-            cubeVertexGO.transform.position = transform.localToWorldMatrix.MultiplyPoint3x4(_mesh.vertices[i]);
-            // Set the parent of the vertex to be the cube so that its position updates when the cube moves
-            cubeVertexGO.transform.SetParent(transform);
-            // Add the vertex to _cubeVertices
-            _polyhedronVertices.Add(cubeVertexGO.transform);
+            Vector3 convertedPosition = transform.TransformPoint(_mesh.vertices[i]);    // Converts the vertex to world position. Both give the same results
+            //Vector3 convertedPosition = transform.localToWorldMatrix.MultiplyPoint3x4(_mesh.vertices[i]);
             
-            // Create a shadow vertex counterpart
-            GameObject shadowVertexGO = new GameObject(string.Format("Shadow Vertex {0}", i));
-            shadowVertexGO.transform.SetParent(transform);
-            _shadowVertices.Add(shadowVertexGO.transform);
+            if (!_meshVertices.Any(x => x.position == convertedPosition))   // Checks if the vertex exists in the collection
+            {
+                GameObject cubeVertexGO = new GameObject(string.Format("Vertex {0}", i));   // Creates a game object to represent the vertex and parent it to the cube
+                cubeVertexGO.transform.position = convertedPosition;    // Assigns the vertex's position to be the cube mesh filter vertex position converted to world space
+                cubeVertexGO.transform.SetParent(transform);    // Sets the parent of the vertex to be the cube so that its position updates when the cube moves
+                _meshVertices.Add(cubeVertexGO.transform);      // Adds the vertex to _cubeVertices
+                
+                // Create a shadow vertex counterpart. Its position will be updated by Update().
+                GameObject shadowVertexGO = new GameObject(string.Format("Shadow Vertex {0}", i));
+                shadowVertexGO.transform.SetParent(transform);
+                _shadowVertices.Add(shadowVertexGO.transform);
+            }
         }
     }
 
     void Update()
     {
-        for (int i = 0; i < _polyhedronVertices.Count; i++)
+        for (int i = 0; i < _meshVertices.Count; i++)
         {
             // Draw the raycast from LightSource to the cube's world space vertices
             Debug.DrawRay(LightSource.position, 
-                (_polyhedronVertices[i].position - LightSource.position) * 10f, 
+                (_meshVertices[i].position - LightSource.position) * 10f, 
                 Color.red);
             
             // Detect collision with the ground
             if (Physics.Raycast(LightSource.position, 
-                    (_polyhedronVertices[i].position - LightSource.position) * 10f, 
+                    (_meshVertices[i].position - LightSource.position) * 10f, 
                     out RaycastHit outHit, 
                     100, 
                     _groundLayer))
@@ -61,7 +61,7 @@ public class ShadowOutliner : MonoBehaviour
         }
          
         // Draw a ray from every shadow vertex to the other shadow vertices
-        for (int j = 0; j < _shadowVertices.Count - 1; j++) // Excludes the last vertex
+        for (int j = 0; j < _shadowVertices.Count; j++) // Excludes the last vertex
         {
             if (j == _shadowVertices.Count - 1) // Does this part matter??
             {
