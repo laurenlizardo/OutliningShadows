@@ -27,10 +27,10 @@ public class ShadowOutliner : MonoBehaviour
             
             if (!_meshVertices.Any(x => x.position == convertedPosition))   // Checks if the vertex exists in the collection
             {
-                GameObject cubeVertexGO = new GameObject(string.Format("Vertex {0}", i));   // Creates a game object to represent the vertex and parent it to the cube
-                cubeVertexGO.transform.position = convertedPosition;    // Assigns the vertex's position to be the cube mesh filter vertex position converted to world space
-                cubeVertexGO.transform.SetParent(transform);    // Sets the parent of the vertex to be the cube so that its position updates when the cube moves
-                _meshVertices.Add(cubeVertexGO.transform);      // Adds the vertex to _cubeVertices
+                GameObject meshVertexGO = new GameObject(string.Format("Mesh Vertex {0}", i));   // Creates a game object to represent the vertex and parent it to the cube
+                meshVertexGO.transform.position = convertedPosition;    // Assigns the vertex's position to be the cube mesh filter vertex position converted to world space
+                meshVertexGO.transform.SetParent(transform);    // Sets the parent of the vertex to be the cube so that its position updates when the cube moves
+                _meshVertices.Add(meshVertexGO.transform);      // Adds the vertex to _cubeVertices
                 
                 // Create a shadow vertex counterpart. Its position will be updated by Update().
                 GameObject shadowVertexGO = new GameObject(string.Format("Shadow Vertex {0}", i));
@@ -44,12 +44,12 @@ public class ShadowOutliner : MonoBehaviour
     {
         for (int i = 0; i < _meshVertices.Count; i++)
         {
-            // Draw the raycast from LightSource to the cube's world space vertices
+            // Draw the raycast from LightSource to the mesh's world space vertices
             Debug.DrawRay(LightSource.position, 
                 (_meshVertices[i].position - LightSource.position) * 10f, 
                 Color.red);
             
-            // Detect collision with the ground
+            // Detect collision with the ground and assign the shadow vertex's position to the collision point
             if (Physics.Raycast(LightSource.position, 
                     (_meshVertices[i].position - LightSource.position) * 10f, 
                     out RaycastHit outHit, 
@@ -61,9 +61,9 @@ public class ShadowOutliner : MonoBehaviour
         }
          
         // Draw a ray from every shadow vertex to the other shadow vertices
-        for (int j = 0; j < _shadowVertices.Count; j++) // Excludes the last vertex
+        for (int j = 0; j < _shadowVertices.Count; j++)
         {
-            if (j == _shadowVertices.Count - 1) // Does this part matter??
+            if (j == _shadowVertices.Count - 1)
             {
                 Debug.DrawRay(_shadowVertices[0].position,
                     _shadowVertices[j].position - _shadowVertices[0].position,
