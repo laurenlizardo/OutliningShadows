@@ -1,12 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class ShadowOutlinerUpdated : MonoBehaviour
+[RequireComponent(typeof(MeshFilter))]
+public class ShadowOutliner : MonoBehaviour
 {
     public Transform LightSource;
     
-    public GameObject Polyhedron;
-    private Mesh _polyhedronMesh;
+    private Mesh _mesh;
     private List<Transform> _polyhedronVertices = new List<Transform>();
     private List<Transform> _shadowVertices = new List<Transform>();
 
@@ -15,27 +15,27 @@ public class ShadowOutlinerUpdated : MonoBehaviour
     void Start()
     {
         // Initialize private variables
-        _polyhedronMesh = Polyhedron.GetComponent<MeshFilter>().mesh;
+        _mesh = GetComponent<MeshFilter>().mesh;
         
-        for (int i = 0; i < _polyhedronMesh.vertices.Length; i++)
+        for (int i = 0; i < _mesh.vertices.Length; i++)
         {
             // TODO: Removed duplicate vertices from the collection
-            Debug.Log(string.Format("Local position of vertex: {0}", _polyhedronMesh.vertices[i]));   // Returns local positions
+            Debug.Log(string.Format("Local position of vertex: {0}", _mesh.vertices[i]));   // Returns local positions
 
             // Create a game object to represent the vertex and parent it to the cube
             GameObject cubeVertexGO = new GameObject(string.Format("Vertex {0}", i));
             // Assign the vertex's position to be the cube mesh filter vertex position converted to world space
             // Both give the same results
             //vertexGO.transform.position = CubeGO.transform.TransformPoint(_cubeMesh.vertices[i]);
-            cubeVertexGO.transform.position = Polyhedron.transform.localToWorldMatrix.MultiplyPoint3x4(_polyhedronMesh.vertices[i]);
+            cubeVertexGO.transform.position = transform.localToWorldMatrix.MultiplyPoint3x4(_mesh.vertices[i]);
             // Set the parent of the vertex to be the cube so that its position updates when the cube moves
-            cubeVertexGO.transform.SetParent(Polyhedron.transform);
+            cubeVertexGO.transform.SetParent(transform);
             // Add the vertex to _cubeVertices
             _polyhedronVertices.Add(cubeVertexGO.transform);
             
             // Create a shadow vertex counterpart
             GameObject shadowVertexGO = new GameObject(string.Format("Shadow Vertex {0}", i));
-            shadowVertexGO.transform.SetParent(Polyhedron.transform);
+            shadowVertexGO.transform.SetParent(transform);
             _shadowVertices.Add(shadowVertexGO.transform);
         }
     }
