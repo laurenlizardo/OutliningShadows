@@ -508,6 +508,7 @@ GameObject:
   - component: {fileID: 1964055861}
   - component: {fileID: 1964055860}
   - component: {fileID: 1964055859}
+  - component: {fileID: 1964055863}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -608,52 +609,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2035610545
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2035610547}
-  - component: {fileID: 2035610546}
-  m_Layer: 0
-  m_Name: ShadowOutliner
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2035610546
+--- !u!114 &1964055863
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2035610545}
+  m_GameObject: {fileID: 1964055858}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c08a926b89779d94181592cc5d0fcb0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShadowOutlinerUpdated
   LightSource: {fileID: 475569060}
-  Polyhedron: {fileID: 1964055858}
---- !u!4 &2035610547
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2035610545}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -661,5 +629,4 @@ SceneRoots:
   - {fileID: 1322323108}
   - {fileID: 681197546}
   - {fileID: 475569060}
-  - {fileID: 2035610547}
   - {fileID: 1964055862}
