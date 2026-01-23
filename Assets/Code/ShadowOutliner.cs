@@ -63,18 +63,11 @@ public class ShadowOutliner : MonoBehaviour
         // Draw a ray from every shadow vertex to the other shadow vertices
         for (int j = 0; j < _shadowVertices.Count; j++)
         {
-            if (j == _shadowVertices.Count - 1)
-            {
-                Debug.DrawRay(_shadowVertices[0].position,
-                    _shadowVertices[j].position - _shadowVertices[0].position,
-                    Color.green);
-            }
-            else
-            {
-                Debug.DrawRay(_shadowVertices[j].position, 
-                    (_shadowVertices[j + 1].position - _shadowVertices[j].position), 
-                    Color.green);
-            }
+            Debug.DrawRay(_shadowVertices[j].position,
+                j == _shadowVertices.Count - 1
+                    ? _shadowVertices[0].position - _shadowVertices[j].position
+                    : (_shadowVertices[j + 1].position - _shadowVertices[j].position),
+                Color.green);
         }
     }
 }
