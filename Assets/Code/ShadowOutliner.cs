@@ -59,15 +59,51 @@ public class ShadowOutliner : MonoBehaviour
                 _shadowVertices[i].position = outHit.point;
             }
         }
+        
+        FindRhsWithLowestDotLinq(_shadowVertices.Select(x => x.position).ToList());
          
         // Draw a ray from every shadow vertex to the other shadow vertices
-        for (int j = 0; j < _shadowVertices.Count; j++)
+        for (int j = 0; j < LowestDotRhsVectors.Count; j++)
         {
-            Debug.DrawRay(_shadowVertices[j].position,
-                j == _shadowVertices.Count - 1
-                    ? _shadowVertices[0].position - _shadowVertices[j].position
-                    : (_shadowVertices[j + 1].position - _shadowVertices[j].position),
+            Debug.DrawRay(LowestDotRhsVectors[j],
+                j == LowestDotRhsVectors.Count - 1
+                    ? LowestDotRhsVectors[0] - LowestDotRhsVectors[j]
+                    : (LowestDotRhsVectors[j + 1] - LowestDotRhsVectors[j]),
                 Color.green);
         }
+    }
+
+    // Global collection storing the RHS vector that produced
+    // the lowest dot value for each iteration
+    public static List<Vector3> LowestDotRhsVectors = new List<Vector3>();
+
+    public static void FindRhsWithLowestDotLinq(List<Vector3> vectors)
+    {
+        LowestDotRhsVectors.Clear();
+
+        var normalized = vectors.Select(v => v.normalized).ToList();
+
+        // For each vector, find the RHS vector that gives the lowest dot
+        var perIterationResults = normalized
+            .Select((lhs, i) =>
+                normalized
+                    .Select((rhs, j) => new
+                    {
+                        Rhs = rhs,
+                        Dot = (i == j) ? float.MaxValue : Vector3.Dot(lhs, rhs)
+                    })
+                    .OrderBy(x => x.Dot)
+                    .First()
+            )
+            .ToList();
+
+        // Store RHS vectors globally (per iteration)
+        LowestDotRhsVectors.AddRange(perIterationResults.Select(x => x.Rhs));
+
+        // Return the RHS vector that produced the lowest dot overall
+        // return perIterationResults
+        //     .OrderBy(x => x.Dot)
+        //     .First()
+        //     .Rhs;
     }
 }
